@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      playwright:
+        patterns: ['@playwright/*', 'playwright*', '@axe-core/*']
+      tooling:
+        patterns: ['eslint*', '@eslint/*', 'typescript*', 'globals', '@types/*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
