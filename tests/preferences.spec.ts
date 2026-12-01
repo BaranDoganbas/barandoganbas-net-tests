@@ -7,7 +7,8 @@ test.describe('motion', { tag: '@preferences' }, () => {
     await portfolio.open();
     // no scrolling first: under reduced motion nothing waits for its turn
     await portfolio.expectSettled();
-    await expect(page.locator('.featured')).toHaveCSS('transform', 'none');
+    // the project cards scale in with the scroll when motion is allowed; here they must sit still
+    for (const project of await portfolio.projects.all()) await expect(project).toHaveCSS('transform', 'none');
   });
 
   test('the pause button stops animations and is remembered', async ({ page, portfolio }) => {

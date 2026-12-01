@@ -21,6 +21,7 @@ export class PortfolioPage {
   readonly themeToggle: Locator;
   readonly themeColor: Locator;
   readonly runnerSummary: Locator;
+  readonly projects: Locator;
   readonly evidence: Locator;
   readonly evidenceImages: Locator;
 
@@ -36,6 +37,7 @@ export class PortfolioPage {
     this.themeColor = page.locator('meta[name="theme-color"]');
     // the runner's summary has no role of its own; its id is the stable hook
     this.runnerSummary = page.locator('#runFoot');
+    this.projects = page.getByTestId(/^project-(playwright-bdd|site-tests)$/);
     this.evidence = page.getByRole('group', { name: text.evidence });
     // the screenshots stay out of the accessibility tree until their entrance has run, like anything not yet shown
     this.evidenceImages = this.evidence.getByRole('img');

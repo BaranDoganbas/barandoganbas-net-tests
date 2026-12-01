@@ -22,6 +22,14 @@ for (const language of LANGUAGES) {
       for (const id of SECTION_IDS) await expect.soft(portfolio.section(id), `#${id}`).toHaveCount(1);
     });
 
+    test('lists both public projects', async ({ portfolio }) => {
+      await expect(portfolio.projects).toHaveCount(2);
+      for (const project of await portfolio.projects.all()) {
+        await expect(project.getByRole('heading', { level: 3 })).not.toBeEmpty();
+        await expect(project.getByRole('link', { name: /↗$/ })).toHaveCount(2);
+      }
+    });
+
     test('reads to the end without sideways scrolling or half-finished entrances', async ({ portfolio }) => {
       await portfolio.scrollToEnd();
       expect(await portfolio.horizontalOverflow(), 'pixels the page is wider than the screen').toBeLessThanOrEqual(0);
