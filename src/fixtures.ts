@@ -10,19 +10,25 @@ interface Fixtures {
   portfolio: PortfolioPage;
   bugHunt: BugHuntLab;
   makeAxeBuilder: () => AxeBuilder;
+  /** HTTP statuses a test expects on purpose, such as 404 for a missing page; set with test.use(). */
+  expectedHttpStatuses: number[];
   /** Collected for the whole test and checked at its end, so every test also fails on a broken page. */
   pageErrors: string[];
 }
 
 export const test = base.extend<Fixtures>({
   language: [EN, { option: true }],
+  expectedHttpStatuses: [[], { option: true }],
 
   pageErrors: [
-    async ({ page }, use) => {
+    async ({ page, expectedHttpStatuses }, use) => {
       const errors: string[] = [];
+      const expected = (status: number) => expectedHttpStatuses.includes(status);
       page.on('pageerror', (error) => errors.push(`uncaught: ${error.message}`));
       page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+        // the browser also logs an expected error status to the console; that line is not a second failure
+        const status = /status of (\d{3})/.exec(message.text())?.[1];
+        if (message.type() === 'error' && !(status && expected(Number(status)))) errors.push(`console: ${message.text()}`);
       });
       page.on('requestfailed', (request) => {
         const reason = request.failure()?.errorText ?? 'unknown';
@@ -30,7 +36,7 @@ export const test = base.extend<Fixtures>({
         if (!reason.includes('ERR_ABORTED')) errors.push(`request failed (${reason}): ${request.url()}`);
       });
       page.on('response', (response) => {
-        if (response.status() >= 400) errors.push(`HTTP ${response.status()}: ${response.url()}`);
+        if (response.status() >= 400 && !expected(response.status())) errors.push(`HTTP ${response.status()}: ${response.url()}`);
       });
       await use(errors);
       expect(errors, 'errors while the page was open').toEqual([]);
