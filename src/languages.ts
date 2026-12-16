@@ -17,7 +17,7 @@ export const EN: Language = {
   text: {
     pauseMotion: 'Pause animations',
     resumeMotion: 'Resume animations',
-    runnerIdle: 'Scroll to run the suites.',
+    runnerIdle: 'Reading progress by section.',
     darkMode: 'Dark mode',
     evidence: 'Evidence from the public project',
   },
@@ -29,7 +29,7 @@ export const TR: Language = {
   text: {
     pauseMotion: 'Animasyonları durdur',
     resumeMotion: 'Animasyonları başlat',
-    runnerIdle: 'Testleri çalıştırmak için sayfayı kaydırın.',
+    runnerIdle: 'Bölümlere göre okuma ilerlemesi.',
     darkMode: 'Koyu tema',
     evidence: 'Açık kaynak projeden kanıtlar',
   },

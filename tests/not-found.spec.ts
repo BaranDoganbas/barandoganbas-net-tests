@@ -5,8 +5,8 @@ test.describe('missing pages', { tag: '@smoke' }, () => {
   test.use({ expectedHttpStatuses: [404] });
 
   const cases = [
-    { path: '/no-such-page', lang: 'en', heading: '404 reproduced.', back: 'Back to the portfolio', home: '/' },
-    { path: '/tr/olmayan-sayfa', lang: 'tr', heading: '404 tekrarlandı.', back: 'Portfolyoya dön', home: '/tr/' },
+    { path: '/no-such-page', lang: 'en', heading: 'Page not found.', back: 'Back to the portfolio', home: '/' },
+    { path: '/tr/olmayan-sayfa', lang: 'tr', heading: 'Sayfa bulunamadı.', back: 'Portfolyoya dön', home: '/tr/' },
   ];
 
   for (const { path, lang, heading, back, home } of cases) {

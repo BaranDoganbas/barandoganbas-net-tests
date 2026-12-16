@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { Language } from './languages';
 
-export const SECTION_IDS = ['projects', 'experience', 'skills', 'bughunt', 'contact'] as const;
+export const SECTION_IDS = ['work-examples', 'experience', 'projects', 'skills', 'bughunt', 'contact'] as const;
 
 /** Parts outside the reading flow that may stay faded or hidden on purpose. */
 const DECORATIVE = 'dialog, [hidden], .qa-pet, .pet-card, .cursor-tag, .hunt-win, .foot-mark, .ticker, .run-strip, .runner';
@@ -22,6 +22,7 @@ export class PortfolioPage {
   readonly themeColor: Locator;
   readonly runnerSummary: Locator;
   readonly projects: Locator;
+  readonly reportToggle: Locator;
   readonly evidence: Locator;
   readonly evidenceImages: Locator;
 
@@ -38,8 +39,8 @@ export class PortfolioPage {
     // the runner's summary has no role of its own; its id is the stable hook
     this.runnerSummary = page.locator('#runFoot');
     this.projects = page.getByTestId(/^project-(playwright-bdd|site-tests)$/);
+    this.reportToggle = page.locator('.reports > summary');
     this.evidence = page.getByRole('group', { name: text.evidence });
-    // the screenshots stay out of the accessibility tree until their entrance has run, like anything not yet shown
     this.evidenceImages = this.evidence.getByRole('img');
   }
 
@@ -95,7 +96,7 @@ export class PortfolioPage {
         sections: [...document.querySelectorAll('main section[id], footer[id]')].map((section) => section.id),
         testIds: [...document.querySelectorAll<HTMLElement>('[data-testid]')].map((el) => el.dataset.testid),
         counts: Object.fromEntries(
-          ['.career-lines li', '.hero-facts li', '.proof-shot', '.work-item', '.xp-row', '.xp-work li', '.skill-row',
+          ['.career-lines li', '.stats a', '.proof-shot', '.study', '.xp-row', '.xp-work li', '.skill-row a',
             '.skill-row .chip', '.tbug', '.hunt-design tbody tr', '.board .col', '.foot-cols a', '.run-list li', 'button', 'input']
             .map((selector) => [selector, count(selector)]),
         ),

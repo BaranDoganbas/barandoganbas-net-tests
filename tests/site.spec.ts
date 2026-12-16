@@ -37,7 +37,9 @@ for (const language of LANGUAGES) {
     });
 
     test('shows both evidence screenshots', async ({ portfolio }) => {
-      await portfolio.evidence.scrollIntoViewIfNeeded();
+      await expect(portfolio.evidence).toBeHidden();
+      await portfolio.reportToggle.click();
+      await expect(portfolio.evidence).toBeVisible();
       await expect(portfolio.evidenceImages).toHaveCount(2);
       for (const image of await portfolio.evidenceImages.all()) {
         await expect(image).toBeVisible();

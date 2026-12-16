@@ -5,7 +5,24 @@ import { isoDate, type BugHuntLab } from '../src/bug-hunt-lab';
 // site's own test design table says, and that the defect list records it.
 const defects: { id: string; technique: string; reproduce: (lab: BugHuntLab) => Promise<void> }[] = [
   { id: 'HUNT-01', technique: 'equivalence partitioning: a name that is blank after trimming', reproduce: (lab) => lab.fullName.fill('   ') },
-  { id: 'HUNT-02', technique: 'equivalence partitioning: an email without a domain', reproduce: (lab) => lab.email.fill('a@b') },
+  {
+    id: 'HUNT-02',
+    technique: 'equivalence partitioning: an email without a domain suffix',
+    reproduce: async (lab) => {
+      const address = 'qa@barandoganbas.net';
+      await lab.email.pressSequentially(address);
+      await lab.email.blur();
+      await expect(lab.foundCount).toHaveText('0');
+      await lab.email.clear();
+      await lab.email.fill(address);
+      await lab.email.blur();
+      await expect(lab.foundCount).toHaveText('0');
+
+      await lab.email.fill('a@b');
+      await expect(lab.foundCount).toHaveText('0');
+      await lab.email.blur();
+    },
+  },
   {
     id: 'HUNT-03',
     technique: 'state transition: a second submit while the first is in flight',
@@ -54,11 +71,24 @@ test.describe('Bug Hunt Lab', { tag: '@lab' }, () => {
     await expect(bugHunt.error).toHaveText('Error: Birth date is required.');
   });
 
-  test('reveal all lists six defects and reset clears them', async ({ bugHunt }) => {
+  test('reveal shows all six defects but only reproducing one earns credit', async ({ bugHunt }) => {
     await bugHunt.revealAll.click();
-    await expect(bugHunt.foundCount).toHaveText('6');
+    await expect(bugHunt.foundCount).toHaveText('0');
+    for (const { id } of defects) {
+      await expect(bugHunt.defect(id)).toHaveClass(/revealed/);
+      await expect(bugHunt.defect(id)).not.toContainText('Not reproduced yet');
+    }
+
+    await bugHunt.fullName.fill('   ');
+    await expect(bugHunt.defect('HUNT-01')).toHaveClass(/found/);
+    await expect(bugHunt.defect('HUNT-01')).not.toHaveClass(/revealed/);
+    await expect(bugHunt.foundCount).toHaveText('1');
     await bugHunt.reset.click();
     await expect(bugHunt.foundCount).toHaveText('0');
-    await expect(bugHunt.defect('HUNT-01')).toContainText('Not reproduced yet');
+    await expect(bugHunt.revealAll).toBeEnabled();
+    for (const { id } of defects) {
+      await expect(bugHunt.defect(id)).toContainText('Not reproduced yet');
+      await expect(bugHunt.defect(id)).not.toHaveClass(/found|revealed/);
+    }
   });
 });

@@ -35,14 +35,16 @@ test.describe('theme', { tag: '@preferences' }, () => {
   test('a first visit follows the system setting', async ({ portfolio }) => {
     await portfolio.open();
     await expect(portfolio.html).toHaveAttribute('data-theme', 'dark');
-    await expect(portfolio.themeColor).toHaveAttribute('content', '#141311');
+    await expect(portfolio.themeColor).toHaveAttribute('content', '#081725');
   });
 
   test('a chosen theme wins over the system and survives a reload', async ({ page, portfolio }) => {
     await portfolio.open();
     await portfolio.themeToggle.click();
     await expect(portfolio.html).toHaveAttribute('data-theme', 'light');
+    await expect(portfolio.themeColor).toHaveAttribute('content', '#faf9f5');
     await page.reload();
     await expect(portfolio.html).toHaveAttribute('data-theme', 'light');
+    await expect(portfolio.themeColor).toHaveAttribute('content', '#faf9f5');
   });
 });
